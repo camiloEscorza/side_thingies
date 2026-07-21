@@ -1,0 +1,76 @@
+% =====================================================================
+% Sección de RESULTADOS generada automáticamente por markowitz_cl/report.py
+% Para incluir en markowitz_derivacion.tex:  \input{resultados.tex}
+% Requiere en el preámbulo: \usepackage{graphicx} y \usepackage{booktabs}.
+% Los paths de figuras son relativos a este archivo (proyecto/). Si compilas el
+% documento principal desde otro directorio, agrega en el preámbulo:
+%     \graphicspath{{./}{proyecto/}}
+% =====================================================================
+\section{Resultados empíricos: mercado accionario chileno (IGPA)}
+
+La estimación usa una ventana mensual de 120 meses (2016-08 a 2026-07) sobre $N=34$ activos sobrevivientes de los filtros de inclusión y liquidez. Los retornos son simples; la optimización es mensual y la anualización ($\mu_{a}=12\mu_m$, $\sigma_a=\sqrt{12}\,\sigma_m$) se aplica solo al reportar.
+
+\subsection{Universo y filtros}
+\begin{itemize}
+\item Universo candidato: 75 nemos chilenos líquidos (lista curada, mapeados a \texttt{.SN} de Yahoo Finance).
+\item Descargas fallidas: 14; con datos: 61.
+\item Tras inclusión ($\ge 36$ meses): 61.
+\item Tras liquidez (dollar-volume decil inferior + staleness): 37.
+\item Panel de estimación balanceado: $N=34$, $T=120$ (tope 10 años).
+\end{itemize}
+
+\subsection{Tasa libre de riesgo y constantes}
+Se usa $r_f = 4.50\%$ anual ($r_f^{(m)} = 0.3675\%$ mensual, $(1+r)^{1/12}-1$). Fuente: TPM BCCh (indicadores diarios BDE), 4.50\% anual, consultado 2026-07-18.
+
+\begin{center}\begin{tabular}{lr}
+\toprule Constante & Valor (mensual) \\ \midrule
+$A=\mathbf{1}^\top\Sigma^{-1}\mu$ & 13.478734 \\
+$B=\mu^\top\Sigma^{-1}\mu$ & 0.524049 \\
+$C=\mathbf{1}^\top\Sigma^{-1}\mathbf{1}$ & 1453.760492 \\
+$D=BC-A^2$ & 580.165070 \\
+\bottomrule\end{tabular}\end{center}
+
+Condicionamiento: $\mathrm{cond}(\Sigma)_{\text{muestral}}=338.1$, $\mathrm{cond}(\Sigma)_{\text{usada}}=338.1$. Shrinkage Ledoit--Wolf: no ($\delta=0.000$; auto: no requerido (cond(Sigma)=338.1, T/N=3.53)).
+
+\subsection{Portafolios clave (anualizados)}
+\begin{center}\begin{tabular}{lrrr}
+\toprule Portafolio & $\mu_a$ (\%) & $\sigma_a$ (\%) & Sharpe$_a$ \\ \midrule
+GMV & 11.13 & 9.09 & 0.739 \\
+Tangente (short OK) & 69.98 & 28.39 & \textbf{2.310} \\
+Tangente (no-short) & 20.08 & 15.79 & 0.992 \\
+Mercado VW & 14.67 & 19.64 & 0.523 \\
+\bottomrule\end{tabular}\end{center}
+
+\subsection{Pesos (top 15 por $|w|$ en la tangente)}
+\begin{center}\begin{tabular}{lrrr}
+\toprule Activo & Tan.\ short OK (\%) & Tan.\ no-short (\%) & Mercado VW (\%) \\ \midrule
+CHILE & +80.97 & 30.91 & 11.04 \\
+ZOFRI & +75.52 & 27.19 & 0.13 \\
+IAM & -67.53 & 0.00 & 0.53 \\
+SONDA & -66.53 & 0.00 & 0.16 \\
+ITAUCL & -63.56 & 0.00 & 2.59 \\
+QUINENCO & +48.51 & 12.98 & 4.12 \\
+CCU & -45.09 & 0.00 & 1.12 \\
+BCI & +42.83 & 0.00 & 7.92 \\
+ILC & +38.50 & 5.27 & 1.23 \\
+ENTEL & -34.25 & 0.00 & 0.64 \\
+BESALCO & +28.10 & 0.00 & 0.41 \\
+SQM-B & +26.12 & 6.61 & 10.84 \\
+ENELAM & -26.08 & 0.00 & 5.02 \\
+ANTARCHILE & -25.19 & 0.00 & 1.96 \\
+ENELGXCH & +22.26 & 0.00 & 2.63 \\
+\bottomrule\end{tabular}\end{center}
+
+\subsection{Comparación y caveat in-sample}
+El Sharpe anual de la tangente (short OK) es 2.310 frente a 0.523 del mercado value-weighted ($4.42\times$). 
+\textbf{Advertencia (in-sample).} Estos números son in-sample: $\mu,\Sigma$ y los pesos se estiman y evalúan en la misma ventana, de modo que la tangente domina al mercado casi por construcción (sobreajuste al ruido muestral). Los Sharpes de la tangente son cotas superiores optimistas y no representan desempeño esperado fuera de muestra. Una evaluación honesta requeriría estimar en $[t_0,t_{\text{split}}]$ y medir el Sharpe realizado en $[t_{\text{split}},T]$ (modo split, no activado en esta corrida).
+
+\subsection{Figuras}
+\begin{figure}[h]\centering
+\includegraphics[width=0.9\textwidth]{figuras/frontera.pdf}
+\caption{Frontera eficiente, CML y portafolios}
+\end{figure}
+\begin{figure}[h]\centering
+\includegraphics[width=0.9\textwidth]{figuras/pesos.pdf}
+\caption{Pesos por activo (tangente vs mercado)}
+\end{figure}

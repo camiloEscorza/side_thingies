@@ -1,0 +1,200 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,bm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{enumitem}
+
+\newcommand{\Sig}{\bm{\Sigma}}
+\newcommand{\Siginv}{\bm{\Sigma}^{-1}}
+\newcommand{\w}{\bm{w}}
+\newcommand{\muv}{\bm{\mu}}
+\newcommand{\one}{\bm{1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\T}{^{\top}}
+
+\theoremstyle{plain}
+\newtheorem{prop}{Proposición}
+\theoremstyle{remark}
+\newtheorem*{rem}{Observación}
+
+\title{\vspace{-1.5cm}Frontera de Markowitz y portafolio tangente:\\ derivación matricial}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.5cm}
+
+\section{Preliminares y notación}
+
+Consideramos $N$ activos riesgosos. Sea $\muv \in \R^N$ el vector de retornos esperados y
+$\Sig \in \R^{N\times N}$ la matriz de covarianzas, que suponemos simétrica y definida positiva
+(en particular invertible; empíricamente esto exige $T > N$ y motiva el uso de \emph{shrinkage} cuando
+$T$ no es holgado respecto de $N$). Un portafolio es un vector de pesos $\w \in \R^N$ con
+$\one\T \w = 1$, donde $\one = (1,\dots,1)\T$. Su retorno esperado y varianza son
+\[
+\mu_p = \w\T \muv, \qquad \sigma_p^2 = \w\T \Sig \w .
+\]
+
+Definimos las cuatro constantes escalares que resumen la geometría del problema:
+\[
+A = \one\T \Siginv \muv = \muv\T \Siginv \one, \quad
+B = \muv\T \Siginv \muv, \quad
+C = \one\T \Siginv \one, \quad
+D = BC - A^2 .
+\]
+Por ser $\Siginv$ definida positiva, $B>0$ y $C>0$; además $D>0$ salvo que $\muv \parallel \one$
+(Cauchy--Schwarz en el producto interno $\langle x,y\rangle = x\T\Siginv y$).
+
+\section{Frontera de mínima varianza (sin activo libre de riesgo)}
+
+Buscamos, para un retorno objetivo $\mu_p$ dado, el portafolio de mínima varianza:
+\[
+\min_{\w}\ \tfrac{1}{2}\,\w\T\Sig\w
+\quad \text{s.a.}\quad \w\T\muv = \mu_p,\ \ \w\T\one = 1 .
+\]
+El objetivo es estrictamente convexo y las restricciones son lineales, de modo que el problema es
+convexo y las condiciones de primer orden (KKT, aquí solo con igualdades) son necesarias y suficientes.
+El lagrangiano es
+\[
+\mathcal{L}(\w,\lambda,\gamma) = \tfrac{1}{2}\,\w\T\Sig\w
+- \lambda\,(\w\T\muv - \mu_p) - \gamma\,(\w\T\one - 1).
+\]
+La condición $\nabla_{\w}\mathcal{L} = \bm{0}$ da
+\[
+\Sig\w - \lambda\muv - \gamma\one = \bm{0}
+\quad\Longrightarrow\quad
+\boxed{\;\w^\star = \Siginv(\lambda\muv + \gamma\one) = \lambda\,\Siginv\muv + \gamma\,\Siginv\one\;}
+\tag{1}
+\]
+
+\noindent\textbf{Multiplicadores.} Sustituyendo (1) en las dos restricciones y usando las definiciones
+de $A,B,C$:
+\[
+\begin{aligned}
+\w^\star{}\T\muv &= \lambda B + \gamma A = \mu_p,\\
+\w^\star{}\T\one &= \lambda A + \gamma C = 1,
+\end{aligned}
+\qquad\Longleftrightarrow\qquad
+\begin{pmatrix} B & A\\ A & C\end{pmatrix}
+\begin{pmatrix}\lambda\\ \gamma\end{pmatrix}
+=
+\begin{pmatrix}\mu_p\\ 1\end{pmatrix}.
+\]
+El determinante del sistema es $BC - A^2 = D$, y por la regla de Cramer
+\[
+\lambda = \frac{C\mu_p - A}{D}, \qquad \gamma = \frac{B - A\mu_p}{D}.
+\tag{2}
+\]
+
+\begin{prop}[Ecuación de la hipérbola]
+La frontera de mínima varianza satisface
+\[
+\boxed{\;\sigma_p^2 = \frac{C\,\mu_p^2 - 2A\,\mu_p + B}{D}\;}
+\tag{3}
+\]
+\end{prop}
+
+\begin{proof}
+De (1), y usando las restricciones, la varianza óptima se simplifica notablemente:
+\[
+\sigma_p^2 = \w^\star{}\T\Sig\w^\star
+= \w^\star{}\T\Sig\,\Siginv(\lambda\muv+\gamma\one)
+= \w^\star{}\T(\lambda\muv + \gamma\one)
+= \lambda\,\underbrace{\w^\star{}\T\muv}_{\mu_p} + \gamma\,\underbrace{\w^\star{}\T\one}_{1}
+= \lambda\mu_p + \gamma .
+\]
+Sustituyendo (2):
+\[
+\sigma_p^2 = \frac{(C\mu_p - A)\mu_p + (B - A\mu_p)}{D}
+= \frac{C\mu_p^2 - 2A\mu_p + B}{D}. \qedhere
+\]
+\end{proof}
+
+\begin{rem}
+La ecuación (3) es una parábola en el plano $(\mu_p, \sigma_p^2)$ y una \emph{hipérbola} en el plano
+$(\sigma_p, \mu_p)$. Sus asíntotas tienen pendiente $\pm\sqrt{D/C}$.
+\end{rem}
+
+\subsection*{Portafolio de mínima varianza global (GMV)}
+Minimizando (3) respecto de $\mu_p$: $\ \dfrac{d\sigma_p^2}{d\mu_p} = \dfrac{2C\mu_p - 2A}{D} = 0$, luego
+\[
+\mu_{\text{gmv}} = \frac{A}{C}, \qquad
+\sigma^2_{\text{gmv}} = \frac{1}{C}, \qquad
+\w_{\text{gmv}} = \frac{\Siginv\one}{\one\T\Siginv\one}.
+\]
+El vértice de la hipérbola es el punto $(\,1/\sqrt{C},\ A/C\,)$. La rama superior
+($\mu_p \ge A/C$) es la \emph{frontera eficiente}.
+
+\section{Portafolio tangente (con activo libre de riesgo)}
+
+Introducimos un activo libre de riesgo con retorno $r_f$. El vector de \emph{excesos} de retorno es
+$\muv^e = \muv - r_f\one$. Un portafolio totalmente invertido en activos riesgosos ($\one\T\w=1$)
+tiene razón de Sharpe
+\[
+S(\w) = \frac{\w\T\muv - r_f}{\sqrt{\w\T\Sig\w}} = \frac{\w\T\muv^e}{\sqrt{\w\T\Sig\w}} .
+\]
+
+\begin{prop}[Portafolio tangente]
+El portafolio que maximiza la razón de Sharpe es
+\[
+\boxed{\;\w_{\text{tan}} = \frac{\Siginv(\muv - r_f\one)}{\one\T\Siginv(\muv - r_f\one)}
+= \frac{\Siginv\muv^e}{A - C\,r_f}\;}
+\tag{4}
+\]
+y la pendiente de la Línea del Mercado de Capitales (CML) es
+$S^\star = \sqrt{(\muv^e)\T\Siginv\muv^e} = \sqrt{B - 2A r_f + C r_f^2}$.
+\end{prop}
+
+\begin{proof}
+$S(\w)$ es invariante a reescalamientos de $\w$, así que optimizamos sin imponer aún el presupuesto.
+Con $g(\w) = \tfrac12\w\T\Sig\w$ y $h(\w)=\w\T\muv^e$, imponer $\nabla S = \bm 0$ equivale a
+\[
+\nabla\!\left(\frac{h}{\sqrt{2g}}\right) = \frac{\muv^e\sqrt{2g} - h\,\frac{\Sig\w}{\sqrt{2g}}}{2g} = \bm 0
+\quad\Longrightarrow\quad
+\muv^e\,(2g) = h\,\Sig\w
+\quad\Longrightarrow\quad
+\Sig\w \propto \muv^e .
+\]
+Luego $\w \propto \Siginv\muv^e$. Normalizando con $\one\T\w = 1$ y usando
+$\one\T\Siginv\muv^e = A - C r_f$ se obtiene (4). La pendiente óptima es
+$S^\star = \w_{\text{tan}}\T\muv^e / \sqrt{\w_{\text{tan}}\T\Sig\w_{\text{tan}}}
+= \sqrt{(\muv^e)\T\Siginv\muv^e}$, y expandiendo el producto cuadrático en las constantes,
+$(\muv - r_f\one)\T\Siginv(\muv - r_f\one) = B - 2A r_f + C r_f^2$.
+\end{proof}
+
+\noindent\textbf{Coordenadas del punto tangente.} A partir de (4),
+\[
+\mu_{\text{tan}} = \w_{\text{tan}}\T\muv = \frac{B - A r_f}{A - C r_f}, \qquad
+\sigma_{\text{tan}}^2 = \frac{B - 2A r_f + C r_f^2}{(A - C r_f)^2}.
+\]
+
+\begin{rem}[Separación en dos fondos]
+Todo portafolio eficiente en presencia del activo libre de riesgo es una combinación de $r_f$ y del
+único portafolio tangente $\w_{\text{tan}}$: para un exceso objetivo, el inversionista solo elige la
+fracción $\alpha$ invertida en $\w_{\text{tan}}$, obteniendo retorno $r_f + \alpha(\mu_{\text{tan}}-r_f)$
+y desviación $\alpha\,\sigma_{\text{tan}}$. La CML $\ \mu = r_f + S^\star\sigma\ $ es tangente a la
+hipérbola (3) en $(\sigma_{\text{tan}}, \mu_{\text{tan}})$.
+\end{rem}
+
+\section{Restricción de venta corta}
+
+Al imponer $\w \ge \bm 0$ el problema deja de tener solución cerrada. Para un retorno objetivo $\mu_p$,
+\[
+\min_{\w}\ \tfrac12\w\T\Sig\w
+\quad\text{s.a.}\quad \w\T\muv=\mu_p,\ \ \w\T\one=1,\ \ \w\ge\bm 0 ,
+\]
+es un programa cuadrático convexo. Sus condiciones KKT introducen multiplicadores
+$\bm{\pi}\ge\bm 0$ para $\w\ge\bm0$ con complementariedad $\pi_i w_i = 0$:
+\[
+\Sig\w - \lambda\muv - \gamma\one - \bm\pi = \bm 0,\qquad
+\bm\pi\ge\bm0,\quad \w\ge\bm0,\quad \pi_i w_i = 0 .
+\]
+En los activos con $w_i>0$ (interior) se recupera la condición de primer orden sin restricción; los
+activos con $w_i=0$ tienen $\pi_i\ge0$. No hay fórmula explícita porque el conjunto activo
+$\{i: w_i=0\}$ es endógeno; se resuelve numéricamente (QP). La frontera resultante es cóncava por
+tramos y queda \emph{dentro} de la frontera irrestricta (3), coincidiendo con ella solo donde la
+solución irrestricta ya es no negativa.
+
+\end{document}
